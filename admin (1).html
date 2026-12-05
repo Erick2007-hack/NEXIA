@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Admin - Nexia</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="toast" class="toast hidden"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      <strong>Nexia · ADMIN</strong>
+    </div>
+    <button id="btnAdminLogout" class="btn btn-sm btn-outline hidden">Salir</button>
+  </header>
+
+  <main id="adminLoginView" class="container view">
+    <div class="card auth-card stack">
+      <h2>Acceso Administrativo</h2>
+      <p class="muted">Solo cuentas autorizadas en la colección <code>admins</code>.</p>
+      <button id="btnAdminGoogle" class="btn btn-google btn-block">Ingresar con Google</button>
+      <form id="adminEmailForm" class="stack">
+        <input type="email" id="adminEmail" placeholder="Correo admin" required />
+        <input type="password" id="adminPass" placeholder="Contraseña" required />
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+    </div>
+  </main>
+
+  <main id="adminDashboardView" class="container admin-container view hidden">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="tabUsers">Usuarios y Documentos</button>
+      <button class="tab-btn" data-tab="tabRecharges">Recargas Bre-B</button>
+      <button class="tab-btn" data-tab="tabRides">Viajes</button>
+      <button class="tab-btn" data-tab="tabSettings">Tarifas y Bre-B</button>
+    </div>
+
+    <section id="tabUsers" class="tab-panel stack">
+      <div class="row-2">
+        <select id="filterStatus">
+          <option value="pending">Pendientes de aprobación</option>
+          <option value="needs_extra">Verificación adicional</option>
+          <option value="approved">Aprobados</option>
+          <option value="blocked">Bloqueados</option>
+          <option value="all">Todos</option>
+        </select>
+        <select id="filterRole">
+          <option value="all">Todos los roles</option>
+          <option value="driver">Conductores</option>
+          <option value="passenger">Pasajeros</option>
+        </select>
+      </div>
+      <div id="adminUsersList" class="stack"></div>
+    </section>
+
+    <section id="tabRecharges" class="tab-panel stack hidden">
+      <select id="filterRechargeStatus">
+        <option value="pending">Pendientes</option>
+        <option value="approved">Aprobadas</option>
+        <option value="rejected">Rechazadas</option>
+      </select>
+      <div id="adminRechargesList" class="stack"></div>
+    </section>
+
+    <section id="tabRides" class="tab-panel stack hidden">
+      <div id="adminRidesList" class="stack"></div>
+    </section>
+
+    <section id="tabSettings" class="tab-panel stack hidden">
+      <form id="settingsForm" class="card stack">
+        <h3>Llave Bre-B y Comisión</h3>
+        <label>Llave Bre-B (para recargas de conductores)</label>
+        <input type="text" id="cfgBrebKey" required />
+        <label>Titular de la llave</label>
+        <input type="text" id="cfgBrebHolder" required />
+        <label>Comisión por viaje (0.10 = 10%)</label>
+        <input type="number" step="0.01" id="cfgCommission" required />
+
+        <hr />
+        <h3>Tarifas MOTO (COP)</h3>
+        <div class="row-2">
+          <div><label>Carrera mínima</label><input type="number" id="cfgMotoMinFare" required /></div>
+          <div><label>Base por km</label><input type="number" id="cfgMotoBaseKm" required /></div>
+          <div><label>Piso mínimo por km</label><input type="number" id="cfgMotoMinKm" required /></div>
+          <div><label>>15km sin parada/km</label><input type="number" id="cfgMotoLongKm" required /></div>
+        </div>
+
+        <hr />
+        <h3>Tarifas CARRO (COP)</h3>
+        <div class="row-2">
+          <div><label>Carrera mínima</label><input type="number" id="cfgCarroMinFare" required /></div>
+          <div><label>Base por km</label><input type="number" id="cfgCarroBaseKm" required /></div>
+          <div><label>Piso mínimo por km</label><input type="number" id="cfgCarroMinKm" required /></div>
+          <div><label>>15km sin parada/km</label><input type="number" id="cfgCarroLongKm" required /></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">Guardar configuración</button>
+      </form>
+    </section>
+  </main>
+
+  <div id="modalInspectUser" class="modal hidden">
+    <div class="modal-content modal-lg stack">
+      <div class="row-between">
+        <h3 id="inspectName">Usuario</h3>
+        <button id="btnCloseInspect" class="btn btn-sm btn-outline">X</button>
+      </div>
+      <div id="inspectDetails" class="summary-box stack"></div>
+
+      <h4>Documentos cargados (comprimidos)</h4>
+      <div id="inspectDocsGrid" class="inspect-docs"></div>
+
+      <hr />
+      <div class="stack">
+        <label>Fecha de caducidad / vigencia de la cuenta:</label>
+        <input type="date" id="inspectExpiryDate" />
+
+        <label>Ajustar saldo directo (COP, dejar igual si no aplica):</label>
+        <input type="number" id="inspectBalance" />
+
+        <label>Nota para el usuario / Motivo / Verificación adicional:</label>
+        <textarea id="inspectNote" rows="2" placeholder="Ej: Sube foto nítida del SOAT vigente..."></textarea>
+
+        <div class="row-2">
+          <button id="btnApproveUser" class="btn btn-primary">Aprobar / Renovar</button>
+          <button id="btnExtraVerifyUser" class="btn btn-warn">Pedir Verificación Adicional</button>
+        </div>
+        <div class="row-2">
+          <button id="btnSaveBalanceOnly" class="btn btn-outline">Guardar solo saldo</button>
+          <button id="btnBlockUser" class="btn btn-danger">Bloquear cuenta</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
