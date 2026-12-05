@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nexia — Viajes y Envíos</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Barra superior estilo inDrive -->
+    <header class="top-bar">
+      <button type="button" id="btn-menu" class="icon-btn" aria-label="Abrir menú">☰</button>
+
+      <div class="service-tabs">
+        <button type="button" class="tab-chip active" data-service="ciudad">Ciudad</button>
+        <button type="button" class="tab-chip" data-service="intercity">Ciudad a ciudad</button>
+        <button type="button" class="tab-chip" data-service="envios">Envíos</button>
+      </div>
+
+      <button type="button" id="btn-user-status" class="user-pill">
+        <span id="header-user-label">Iniciar sesión</span>
+      </button>
+    </header>
+
+    <!-- Menú lateral -->
+    <aside id="side-drawer" class="side-drawer">
+      <div class="drawer-header">
+        <div class="drawer-avatar" id="drawer-avatar">N</div>
+        <div>
+          <div id="drawer-name" class="drawer-name">Cuenta requerida</div>
+          <span id="drawer-kyc-badge" class="kyc-tag unverified">Sin sesión</span>
+        </div>
+      </div>
+
+      <nav class="drawer-nav">
+        <button type="button" class="nav-item active" data-service="ciudad">Viajes en ciudad</button>
+        <button type="button" class="nav-item" data-service="intercity">Ciudad a ciudad</button>
+        <button type="button" class="nav-item" data-service="envios">Envíos</button>
+        <button type="button" id="btn-open-kyc" class="nav-item">Crear cuenta / Validación</button>
+        <a href="conductor.html" class="nav-item">Modo conductor</a>
+        <a href="admin.html" class="nav-item">Panel Super Admin</a>
+      </nav>
+
+      <div class="drawer-footer">
+        <button type="button" id="btn-logout" class="btn-secondary hidden">Cerrar sesión</button>
+      </div>
+    </aside>
+    <div id="drawer-overlay" class="drawer-overlay hidden"></div>
+
+    <!-- Mapa interactivo -->
+    <main class="map-wrapper">
+      <div id="map"></div>
+      <button type="button" id="btn-locate" class="locate-btn" aria-label="Mi ubicación">◎</button>
+
+      <!-- Panel inferior de solicitud y negociación -->
+      <section id="ride-panel" class="ride-panel">
+        <div class="route-inputs">
+          <div class="route-row">
+            <span class="dot dot-origin"></span>
+            <input type="text" id="input-origin" placeholder="Toca el mapa o escribe punto de recogida" />
+          </div>
+          <div class="route-row">
+            <span class="dot dot-dest"></span>
+            <input type="text" id="input-destination" placeholder="Toca el mapa o escribe destino" />
+          </div>
+        </div>
+
+        <div class="route-summary-row">
+          <span id="distance-display" class="summary-chip">Distancia: 0.0 km</span>
+          <span id="recommended-label" class="summary-chip">Sugerida: $0</span>
+        </div>
+
+        <div class="fare-box">
+          <div class="fare-top">
+            <label for="input-offer" class="fare-title">Tu oferta (COP)</label>
+            <div class="fare-controls">
+              <button type="button" id="btn-decrease-fare" class="step-btn" aria-label="Bajar oferta">−</button>
+              <input type="number" id="input-offer" value="0" step="500" readonly />
+              <button type="button" id="btn-increase-fare" class="step-btn" aria-label="Subir oferta">+</button>
+            </div>
+          </div>
+
+          <div class="fare-presets">
+            <button type="button" id="btn-set-min" class="mini-pill-btn">Mínima</button>
+            <button type="button" id="btn-set-rec" class="mini-pill-btn">Sugerida</button>
+          </div>
+
+          <div id="fare-warning" class="fare-hint">Selecciona origen y destino en el mapa</div>
+        </div>
+
+        <button type="button" id="btn-request-ride" class="btn-primary">Solicitar viaje en Nexia</button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal profesional estilo inDrive de Login / Registro y Validación -->
+  <div id="kyc-modal" class="modal-backdrop hidden">
+    <div class="modal-card auth-modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 style="font-size:18px;font-weight:800;color:#14171a;">Acceso y validación Nexia</h2>
+          <p style="font-size:12px;color:#68737d;">Cuenta protegida para viajes y envíos</p>
+        </div>
+        <button type="button" id="btn-close-modal" class="icon-btn" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="auth-security-banner">
+        <span class="auth-security-badge">Validación segura</span>
+        <span>Verificación de identidad y control de tarifas para pasajeros y conductores.</span>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="login">Iniciar sesión</button>
+        <button type="button" class="auth-tab" data-tab="register">Crear cuenta</button>
+      </div>
+
+      <form id="form-login" class="auth-form">
+        <label class="field-group">
+          <span>Correo electrónico</span>
+          <input type="email" id="login-email" placeholder="correo@ejemplo.com" required />
+        </label>
+        <label class="field-group">
+          <span>Contraseña</span>
+          <input type="password" id="login-password" placeholder="Tu contraseña" required />
+        </label>
+        <button type="submit" class="btn-primary">Entrar a Nexia</button>
+      </form>
+
+      <form id="form-register" class="auth-form hidden">
+        <div class="role-selector-grid">
+          <label class="role-card-option">
+            <input type="radio" name="role" value="pasajero" checked />
+            <span class="role-card-title">Pasajero / Envíos</span>
+            <span class="role-card-sub">Pide viajes y negocia tarifa</span>
+          </label>
+          <label class="role-card-option">
+            <input type="radio" name="role" value="conductor" />
+            <span class="role-card-title">Conductor</span>
+            <span class="role-card-sub">Acepta viajes y contraoferta</span>
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span>Nombre completo</span>
+          <input type="text" id="reg-name" placeholder="Ej. Carlos Andrés Pérez" required />
+        </label>
+
+        <label class="field-group">
+          <span>Número de documento</span>
+          <input type="text" id="reg-doc-number" placeholder="Cédula de ciudadanía" required />
+        </label>
+
+        <label class="field-group">
+          <span>Teléfono celular</span>
+          <input type="tel" id="reg-phone" placeholder="Ej. 3001234567" required />
+        </label>
+
+        <label class="field-group">
+          <span>Dirección de residencia</span>
+          <input type="text" id="reg-address" placeholder="Barrio, calle o conjunto" required />
+        </label>
+
+        <div id="driver-extra-fields" class="hidden">
+          <label class="field-group">
+            <span>Vehículo (marca y modelo)</span>
+            <input type="text" id="reg-vehicle" placeholder="Ej. Chevrolet Spark / Moto Pulsar" />
+          </label>
+          <label class="field-group">
+            <span>Placa del vehículo</span>
+            <input type="text" id="reg-plate" placeholder="Ej. ABC123" />
+          </label>
+        </div>
+
+        <label class="field-group">
+          <span>Correo electrónico</span>
+          <input type="email" id="reg-email" placeholder="correo@ejemplo.com" required />
+        </label>
+
+        <label class="field-group">
+          <span>Contraseña</span>
+          <input type="password" id="reg-password" minlength="6" placeholder="Mínimo 6 caracteres" required />
+        </label>
+
+        <div class="kyc-upload-grid">
+          <label class="kyc-drop-card" for="kyc-doc-photo">
+            <input type="file" id="kyc-doc-photo" accept="image/*" required />
+            <span class="kyc-drop-title">Foto del documento</span>
+            <span id="label-doc-file" class="kyc-drop-hint">Toca para adjuntar frente legible</span>
+            <img id="preview-doc-photo" class="kyc-preview-thumb hidden" alt="Vista previa documento" />
+          </label>
+
+          <label class="kyc-drop-card" for="kyc-selfie-photo">
+            <input type="file" id="kyc-selfie-photo" accept="image/*" capture="user" required />
+            <span class="kyc-drop-title">Selfie de validación</span>
+            <span id="label-selfie-file" class="kyc-drop-hint">Toca para tomar o subir foto</span>
+            <img id="preview-selfie-photo" class="kyc-preview-thumb hidden" alt="Vista previa selfie" />
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Enviar datos para verificación</button>
+      </form>
+
+      <div id="kyc-pending-view" class="kyc-pending-box hidden">
+        <h3 style="margin-bottom:6px;">Expediente en revisión</h3>
+        <p style="font-size:13px;color:#68737d;margin-bottom:8px;">
+          Recibimos tus datos y fotos. La revisión manual toma como máximo 8 horas.
+        </p>
+        <p id="pending-timestamp" style="font-size:12px;font-weight:700;"></p>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="auth-kyc.js"></script>
+  <script type="module" src="app-viajes.js"></script>
+</body>
+</html>
