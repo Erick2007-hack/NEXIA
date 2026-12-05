@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nexia Conductor — Solicitudes y Ganancias</title>
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    html, body {
+      overflow-y: auto;
+      height: auto;
+      min-height: 100%;
+    }
+    .driver-header {
+      position: sticky;
+      top: 0;
+      z-index: 900;
+      background: var(--dark);
+      color: var(--white);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: var(--shadow-float);
+    }
+    .driver-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .back-btn {
+      background: rgba(255,255,255,0.12);
+      border: none;
+      color: var(--white);
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      text-decoration: none;
+    }
+    .wallet-badge {
+      background: var(--primary);
+      color: var(--dark);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .driver-container {
+      padding: 16px;
+      max-width: 540px;
+      margin: 0 auto 40px;
+    }
+    .status-banner {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 14px 0 10px;
+      color: var(--dark);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .ride-card {
+      background: var(--white);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+    }
+    .ride-card.active-ride {
+      border: 2px solid var(--dark);
+      background: #FAFFF0;
+    }
+    .ride-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .service-pill {
+      background: var(--dark);
+      color: var(--primary);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+    .ride-price {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--dark);
+    }
+    .ride-route {
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 10px;
+      color: var(--text-main);
+    }
+    .commission-breakdown {
+      background: var(--bg-light);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      color: var(--text-muted);
+    }
+    .commission-breakdown strong {
+      color: #1B5E20;
+    }
+    .ride-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-accept {
+      flex: 2;
+      padding: 11px;
+      border-radius: 10px;
+      border: none;
+      background: var(--primary);
+      color: var(--dark);
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-counter {
+      flex: 1;
+      padding: 11px;
+      border-radius: 10px;
+      border: 1px solid var(--dark);
+      background: var(--white);
+      color: var(--dark);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn-finish {
+      width: 100%;
+      padding: 13px;
+      border-radius: 12px;
+      border: none;
+      background: var(--dark);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 15px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      background: var(--white);
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="driver-header">
+    <div class="driver-header-left">
+      <a href="index.html" class="back-btn" title="Volver a Pasajero">
+        <i class="ph ph-arrow-left"></i>
+      </a>
+      <div>
+        <strong style="font-size:15px;">NEXIA CONDUCTOR</strong>
+        <div id="driver-name-label" style="font-size:11px; color:#B0BEC5;">Cargando perfil...</div>
+      </div>
+    </div>
+    <div class="wallet-badge" id="driver-wallet-display">Saldo: $0</div>
+  </header>
+
+  <main class="driver-container">
+    <!-- Estado KYC y disponibilidad -->
+    <div class="status-banner">
+      <div>
+        <div style="font-size:12px; color:var(--text-muted);">Estado de cuenta</div>
+        <strong id="driver-kyc-status" style="font-size:14px;">Verificando...</strong>
+      </div>
+      <div style="text-align:right;">
+        <div style="font-size:12px; color:var(--text-muted);">Comisión Nexia</div>
+        <strong style="font-size:14px;">10% por viaje</strong>
+      </div>
+    </div>
+
+    <!-- Viaje en curso del conductor -->
+    <div id="active-ride-section" class="hidden">
+      <div class="section-title">
+        <span><i class="ph ph-navigation-arrow"></i> Viaje en curso</span>
+      </div>
+      <div id="active-ride-container"></div>
+    </div>
+
+    <!-- Lista en tiempo real de solicitudes disponibles -->
+    <div class="section-title">
+      <span>Solicitudes disponibles</span>
+      <span id="rides-count" style="font-size:12px; color:var(--text-muted);">0 activas</span>
+    </div>
+
+    <div id="available-rides-list">
+      <div class="empty-state">Conectando con solicitudes en tiempo real...</div>
+    </div>
+  </main>
+
+  <script type="module" src="conductor.js"></script>
+</body>
+</html>
