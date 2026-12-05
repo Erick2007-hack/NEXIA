@@ -12,14 +12,15 @@ export const NEXIA_CONFIG = {
 };
 
 const firebaseConfig = {
-  apiKey: "TU_API_KEY",
-  authDomain: "TU_PROYECTO.firebaseapp.com",
-  projectId: "TU_PROYECTO",
-  storageBucket: "TU_PROYECTO.appspot.com",
-  messagingSenderId: "TU_SENDER_ID",
-  appId: "TU_APP_ID"
+  apiKey: "AIzaSyCc6kciPm92pS4ms9-rFAbGZuE-GjwxYaE",
+  authDomain: "nexia-fb351.firebaseapp.com",
+  projectId: "nexia-fb351",
+  storageBucket: "nexia-fb351.firebasestorage.app",
+  messagingSenderId: "4201739899",
+  appId: "1:4201739899:web:f9ea535e226be6531914de"
 };
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const db = getFirestore(app);
+
