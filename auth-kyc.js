@@ -1,4 +1,3 @@
-// auth-kyc.js - Control anti-offline al entrar, Super Admin único, registro pasajero antifraude y menú dinámico
 import {
   auth,
   db,
