@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXIA — Pasajero</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>NEXIA</span>
+      <span class="brand-badge">PASAJERO</span>
+    </div>
+    <div class="user-pill">
+      <img id="pax-avatar" class="avatar-sm hidden" alt="Avatar" />
+      <span id="pax-user-label"></span>
+      <span id="pax-rating-badge" class="rating-pill">Nuevo</span>
+      <button id="btn-logout" class="btn btn-secondary btn-sm" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">Mapa en Tiempo Real</div>
+          <div id="map" class="map-box"></div>
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button id="btn-pick-origin" class="btn btn-secondary btn-sm" type="button">Fijar Origen en Mapa</button>
+            <button id="btn-pick-dest" class="btn btn-secondary btn-sm" type="button">Fijar Destino en Mapa</button>
+            <button id="btn-my-location" class="btn btn-secondary btn-sm" type="button">Mi Ubicación</button>
+          </div>
+        </div>
+
+        <!-- VIAJE ACTIVO -->
+        <div id="active-ride-card" class="card hidden">
+          <div class="card-title">
+            <span>Tu Viaje en NEXIA</span>
+            <span id="ride-status-badge" class="badge badge-info"></span>
+          </div>
+          <p id="ride-route-summary" style="font-size:0.86rem;margin-bottom:8px;"></p>
+          <p id="ride-price-summary" style="font-size:1rem;font-weight:800;color:var(--primary);margin-bottom:8px;"></p>
+
+          <!-- AJUSTAR OFERTA MIENTRAS BUSCA -->
+          <div id="adjust-offer-box" class="hidden" style="background:var(--bg-soft);padding:10px;border-radius:10px;margin-bottom:10px;">
+            <label for="adjust-offer-input">¿Quieres mejorar tu oferta? (COP)</label>
+            <div style="display:flex;gap:8px;margin-top:4px;">
+              <input type="number" id="adjust-offer-input" step="100" />
+              <button id="btn-update-offer" class="btn btn-primary btn-sm" type="button">Actualizar</button>
+            </div>
+            <small id="adjust-min-hint" style="color:var(--text-muted);font-size:0.75rem;"></small>
+          </div>
+
+          <div id="pin-container" class="pin-box hidden">
+            <div style="font-size:0.78rem;font-weight:700;">CÓDIGO PIN DE SEGURIDAD (4 DÍGITOS)</div>
+            <div id="ride-pin-code" class="pin-code">----</div>
+            <div style="font-size:0.76rem;color:var(--text-muted);">Entrégalo al conductor solo cuando estés a bordo</div>
+          </div>
+
+          <div id="offers-section">
+            <div class="card-title">Ofertas de Conductores</div>
+            <div id="offers-list"></div>
+          </div>
+
+          <div id="driver-info-box" class="hidden" style="background:var(--bg-soft);padding:10px;border-radius:10px;margin-bottom:10px;font-size:0.85rem;"></div>
+
+          <div id="contact-actions" class="hidden" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <a id="btn-whatsapp" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">WhatsApp Conductor</a>
+            <a id="btn-call" href="#" class="btn btn-secondary btn-sm">Llamar</a>
+          </div>
+
+          <div id="chat-section" class="hidden">
+            <div class="card-title">Chat del Viaje</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm quick-msg" type="button" data-msg="¡Hola! Ya voy saliendo.">Ya voy saliendo</button>
+              <button class="btn btn-secondary btn-sm quick-msg" type="button" data-msg="¿En cuánto tiempo llegas?">¿Cuánto tardas?</button>
+              <button class="btn btn-secondary btn-sm quick-msg" type="button" data-msg="Estoy en la puerta principal.">Estoy en la puerta</button>
+            </div>
+            <div id="chat-messages" class="chat-box"></div>
+            <form id="form-chat" style="display:flex;gap:6px;">
+              <input type="text" id="chat-input" placeholder="Escribe un mensaje..." required />
+              <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+            </form>
+          </div>
+
+          <div id="rating-section" class="hidden" style="margin-top:10px;padding:12px;background:#FAFBFD;border:1px solid var(--border);border-radius:12px;">
+            <div class="card-title" style="font-size:0.95rem;">Califica a tu Conductor</div>
+            <select id="rating-stars" style="margin-bottom:8px;">
+              <option value="5">5 ★ — Excelente</option>
+              <option value="4">4 ★ — Bueno</option>
+              <option value="3">3 ★ — Regular</option>
+              <option value="2">2 ★ — Malo</option>
+              <option value="1">1 ★ — Muy malo</option>
+            </select>
+            <button id="btn-submit-rating" class="btn btn-primary btn-block" type="button">Enviar Calificación</button>
+          </div>
+
+          <div id="cancel-section" style="margin-top:12px;">
+            <input type="text" id="cancel-reason" placeholder="Motivo de cancelación" style="margin-bottom:6px;" />
+            <button id="btn-cancel-ride" class="btn btn-danger btn-sm btn-block" type="button">Cancelar Viaje</button>
+          </div>
+
+          <button id="btn-new-ride-after-end" class="btn btn-primary btn-block hidden" type="button" style="margin-top:10px;">
+            Solicitar Otro Viaje
+          </button>
+        </div>
+      </div>
+
+      <!-- PEDIR VIAJE -->
+      <div>
+        <div id="request-ride-card" class="card">
+          <div class="card-title">Solicitar un Viaje</div>
+
+          <div class="cat-pills" id="category-pills">
+            <div class="cat-pill active" data-cat="moto">Moto</div>
+            <div class="cat-pill" data-cat="carro">Carro</div>
+            <div class="cat-pill" data-cat="flete">Flete / Carga</div>
+          </div>
+
+          <div class="form-group">
+            <label for="origin-input">Punto de recogida (Origen)</label>
+            <input type="text" id="origin-input" placeholder="Escribe dirección o barrio..." autocomplete="off" />
+            <div id="origin-suggestions" class="autocomplete-list hidden"></div>
+          </div>
+
+          <div class="form-group">
+            <label for="dest-input">Destino</label>
+            <input type="text" id="dest-input" placeholder="¿A dónde vas?" autocomplete="off" />
+            <div id="dest-suggestions" class="autocomplete-list hidden"></div>
+          </div>
+
+          <div id="route-metrics" style="background:var(--bg-soft);padding:10px;border-radius:10px;margin-bottom:12px;font-size:0.84rem;" class="hidden">
+            Distancia: <strong id="metric-km">0 km</strong> · Tiempo aprox: <strong id="metric-min">0 min</strong>
+          </div>
+
+          <div class="form-group">
+            <label for="offer-price">Tu oferta en COP (Sugerida automáticamente — puedes negociar hasta el mínimo)</label>
+            <input type="number" id="offer-price" step="100" placeholder="Calculando tarifa..." />
+            <small id="min-fare-hint" style="color:var(--text-muted);font-size:0.76rem;"></small>
+          </div>
+
+          <div class="form-group">
+            <label for="ride-notes">Nota para el conductor (opcional)</label>
+            <input type="text" id="ride-notes" placeholder="Ej. Llevo mochila, portón blanco..." />
+          </div>
+
+          <button id="btn-create-ride" class="btn btn-primary btn-block" type="button">Publicar Viaje y Recibir Ofertas</button>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Mis Viajes Recientes</div>
+          <div id="pax-history"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/passenger.js"></script>
+</body>
+</html>

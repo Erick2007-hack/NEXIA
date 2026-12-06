@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXIA — Panel Operativo</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>NEXIA</span>
+      <span class="brand-badge" id="admin-role-badge">OPERACIÓN</span>
+    </div>
+    <div class="user-pill">
+      <span id="admin-user-label"></span>
+      <button id="btn-logout" class="btn btn-secondary btn-sm" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" type="button" data-tab="drivers">Conductores (KYC)</button>
+      <button class="tab-btn" type="button" data-tab="recharges">Recargas</button>
+      <button class="tab-btn" type="button" data-tab="cancellations">Cancelaciones</button>
+      <button class="tab-btn" type="button" data-tab="rides">Viajes y Finanzas</button>
+      <button class="tab-btn" type="button" data-tab="passengers">Pasajeros</button>
+      <button class="tab-btn superadmin-only" id="tab-rates-btn" type="button" data-tab="rates">Tarifas y Comisión</button>
+      <button class="tab-btn superadmin-only" type="button" data-tab="support">Agentes de Soporte</button>
+    </div>
+
+    <!-- CONDUCTORES KYC -->
+    <section id="sec-drivers" class="card">
+      <div class="card-title">Validación de Conductores, Documentos y Vencimientos</div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <div class="form-group" style="margin-bottom:0;">
+          <input type="text" id="drv-search-input" placeholder="Buscar por nombre, placa, teléfono o correo..." />
+        </div>
+        <div class="pill-filters" style="margin-bottom:0;align-items:center;">
+          <button class="pill-btn active drv-filter-btn" type="button" data-filter="pending_approval">Pendientes</button>
+          <button class="pill-btn drv-filter-btn" type="button" data-filter="approved">Aprobados</button>
+          <button class="pill-btn drv-filter-btn" type="button" data-filter="rejected">Rechazados</button>
+          <button class="pill-btn drv-filter-btn" type="button" data-filter="blocked">Bloqueados</button>
+          <button class="pill-btn drv-filter-btn" type="button" data-filter="all">Todos</button>
+        </div>
+      </div>
+      <div id="drivers-kyc-list"></div>
+    </section>
+
+    <!-- RECARGAS -->
+    <section id="sec-recharges" class="card hidden">
+      <div class="card-title">Recargas de Saldo de Conductores</div>
+      <div class="pill-filters">
+        <button class="pill-btn active rec-filter-btn" type="button" data-filter="pending">Pendientes</button>
+        <button class="pill-btn rec-filter-btn" type="button" data-filter="processed">Historial Procesadas</button>
+      </div>
+      <div id="recharges-list"></div>
+    </section>
+
+    <!-- CANCELACIONES -->
+    <section id="sec-cancellations" class="card hidden">
+      <div class="card-title">Cancelaciones y Reembolsos</div>
+      <div class="pill-filters">
+        <button class="pill-btn active can-filter-btn" type="button" data-filter="pending">Pendientes</button>
+        <button class="pill-btn can-filter-btn" type="button" data-filter="resolved">Historial Resueltas</button>
+      </div>
+      <div id="cancellations-list"></div>
+    </section>
+
+    <!-- VIAJES Y FINANZAS -->
+    <section id="sec-rides" class="card hidden">
+      <div class="card-title">Resumen Operativo y Financiero</div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Viajes</div>
+          <div class="stat-value" id="adm-stat-total-rides">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Completados</div>
+          <div class="stat-value" id="adm-stat-completed">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Volumen Movido</div>
+          <div class="stat-value" id="adm-stat-volume">$ 0 COP</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Comisiones Recaudadas</div>
+          <div class="stat-value" style="color:var(--primary);" id="adm-stat-commissions">$ 0 COP</div>
+        </div>
+      </div>
+
+      <div class="pill-filters">
+        <button class="pill-btn active ride-filter-btn" type="button" data-filter="all">Todos</button>
+        <button class="pill-btn ride-filter-btn" type="button" data-filter="active">Activos / Buscando</button>
+        <button class="pill-btn ride-filter-btn" type="button" data-filter="completed">Completados</button>
+        <button class="pill-btn ride-filter-btn" type="button" data-filter="cancelled">Cancelados</button>
+      </div>
+      <div id="admin-rides-list" class="table-wrap"></div>
+    </section>
+
+    <!-- PASAJEROS -->
+    <section id="sec-passengers" class="card hidden">
+      <div class="card-title">Gestión de Pasajeros</div>
+      <div class="form-group" style="max-width:420px;">
+        <input type="text" id="pax-search-input" placeholder="Buscar pasajero por nombre, teléfono o correo..." />
+      </div>
+      <div id="passengers-list" class="table-wrap"></div>
+    </section>
+
+    <!-- TARIFAS Y COMISIONES (SOLO SUPERADMIN) -->
+    <section id="sec-rates" class="card hidden superadmin-only">
+      <div class="card-title">Configuración Global de Tarifas (COP), Radio y Comisión</div>
+      <form id="form-rates">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cfg-commission">Comisión de la plataforma (%)</label>
+            <input type="number" id="cfg-commission" step="0.5" min="0" max="100" required />
+          </div>
+          <div class="form-group">
+            <label for="cfg-radius">Radio de búsqueda para conductores (km)</label>
+            <input type="number" id="cfg-radius" step="1" min="1" max="200" required />
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="card" style="background:var(--bg-soft);">
+            <div class="card-title">Moto</div>
+            <div class="form-group"><label for="moto-min-km">Mínima por km (COP)</label><input type="number" id="moto-min-km" required /></div>
+            <div class="form-group"><label for="moto-sug-km">Sugerida por km (COP)</label><input type="number" id="moto-sug-km" required /></div>
+            <div class="form-group"><label for="moto-min-base">Tarifa mínima base (COP)</label><input type="number" id="moto-min-base" required /></div>
+          </div>
+
+          <div class="card" style="background:var(--bg-soft);">
+            <div class="card-title">Carro</div>
+            <div class="form-group"><label for="carro-min-km">Mínima por km (COP)</label><input type="number" id="carro-min-km" required /></div>
+            <div class="form-group"><label for="carro-sug-km">Sugerida por km (COP)</label><input type="number" id="carro-sug-km" required /></div>
+            <div class="form-group"><label for="carro-min-base">Tarifa mínima base (COP)</label><input type="number" id="carro-min-base" required /></div>
+          </div>
+
+          <div class="card" style="background:var(--bg-soft);">
+            <div class="card-title">Flete / Carga</div>
+            <div class="form-group"><label for="flete-min-km">Mínima por km (COP)</label><input type="number" id="flete-min-km" required /></div>
+            <div class="form-group"><label for="flete-sug-km">Sugerida por km (COP)</label><input type="number" id="flete-sug-km" required /></div>
+            <div class="form-group"><label for="flete-min-base">Tarifa mínima base (COP)</label><input type="number" id="flete-min-base" required /></div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="cfg-recharge-text">Datos oficiales para recargas de conductores</label>
+          <textarea id="cfg-recharge-text" rows="3"></textarea>
+        </div>
+
+        <button type="submit" id="btn-save-rates" class="btn btn-primary">Guardar Configuración Global</button>
+      </form>
+    </section>
+
+    <!-- AGENTES DE SOPORTE (SOLO SUPERADMIN) -->
+    <section id="sec-support" class="card hidden superadmin-only">
+      <div class="card-title">Asignar Nuevo Agente de Soporte</div>
+      <form id="form-create-support">
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="sup-name">Nombre del agente</label>
+            <input type="text" id="sup-name" required placeholder="Ej. Laura Gómez" />
+          </div>
+          <div class="form-group">
+            <label for="sup-email">Correo registrado</label>
+            <input type="email" id="sup-email" required placeholder="laura@correo.com" />
+          </div>
+        </div>
+        <button type="submit" id="btn-create-support" class="btn btn-primary">Asignar Rol de Soporte</button>
+      </form>
+      <p style="font-size:0.78rem;color:var(--text-muted);margin:10px 0 16px;">
+        El agente debe crear primero su cuenta normal desde el inicio de sesión y luego lo promueves aquí por su correo.
+      </p>
+
+      <div class="card-title">Agentes de Soporte Activos</div>
+      <div id="support-agents-list"></div>
+    </section>
+  </main>
+
+  <!-- VISOR MODAL DE DOCUMENTOS Y COMPROBANTES -->
+  <div id="img-viewer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-header">
+        <strong id="viewer-title">Documento</strong>
+        <button id="btn-viewer-close" class="btn btn-secondary btn-sm" type="button">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <img id="viewer-img" class="viewer-img" src="" alt="Vista ampliada" />
+      </div>
+      <div class="modal-footer">
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button id="btn-viewer-zoom-out" class="btn btn-secondary btn-sm" type="button">Alejar (-)</button>
+          <button id="btn-viewer-zoom-in" class="btn btn-secondary btn-sm" type="button">Acercar (+)</button>
+          <button id="btn-viewer-rotate" class="btn btn-secondary btn-sm" type="button">Rotar 90°</button>
+          <button id="btn-viewer-reset" class="btn btn-secondary btn-sm" type="button">Restablecer</button>
+        </div>
+        <span style="font-size:0.78rem;color:var(--text-muted);">Usa ESC para cerrar</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>

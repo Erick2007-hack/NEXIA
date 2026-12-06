@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXIA — Conductor</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>NEXIA</span>
+      <span class="brand-badge">CONDUCTOR</span>
+    </div>
+    <div class="user-pill">
+      <span id="drv-name-label"></span>
+      <span id="drv-rating-badge" class="rating-pill">Nuevo</span>
+      <button id="btn-logout" class="btn btn-secondary btn-sm" type="button">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ESTADO DE APROBACIÓN / VENCIMIENTOS -->
+    <div id="drv-alert-banner" class="card alert-banner hidden"></div>
+
+    <div class="grid-2">
+      <!-- BILLETERA, DOCUMENTOS Y MAPA -->
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span id="drv-commission-title">Billetera Prepago</span>
+            <span id="drv-kyc-badge" class="badge badge-warning">Pendiente</span>
+          </div>
+          <div style="font-size:1.55rem;font-weight:800;color:var(--primary);margin-bottom:6px;" id="drv-balance">$ 0 COP</div>
+          <p id="drv-commission-hint" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;">
+            Requiere saldo mínimo de $ 1 COP para ofertar. Al completar cada viaje se descuenta automáticamente la comisión vigente.
+          </p>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;padding:10px;background:var(--bg-soft);border-radius:10px;">
+            <span style="font-weight:700;font-size:0.86rem;">Estado de conexión:</span>
+            <button id="btn-toggle-online" class="btn btn-secondary btn-sm" type="button">Desconectado</button>
+          </div>
+
+          <div id="drv-expirations-box" style="font-size:0.78rem;color:var(--text-muted);margin-bottom:12px;"></div>
+
+          <div class="form-group">
+            <label for="drv-payment-edit">Mis métodos de cobro al pasajero</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="drv-payment-edit" placeholder="Ej. Efectivo, Nequi: 310..." />
+              <button id="btn-save-payments" class="btn btn-secondary btn-sm" type="button">Guardar</button>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;" />
+
+          <div class="card-title">Recargar Saldo Manualmente</div>
+          <div id="recharge-instructions" style="background:var(--bg-soft);padding:9px;border-radius:9px;font-size:0.8rem;white-space:pre-line;margin-bottom:10px;"></div>
+          <form id="form-recharge">
+            <div class="form-group">
+              <label for="recharge-amount">Monto recargado (COP)</label>
+              <input type="number" id="recharge-amount" min="1000" step="500" required placeholder="Ej. 20000" />
+            </div>
+            <div class="form-group">
+              <label for="recharge-proof">Foto del comprobante de transferencia</label>
+              <input type="file" id="recharge-proof" accept="image/*" required />
+              <img id="recharge-preview" class="doc-preview hidden" alt="Comprobante recarga" />
+            </div>
+            <button type="submit" id="btn-send-recharge" class="btn btn-primary btn-block">Enviar Comprobante de Recarga</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Mapa y GPS en Tiempo Real</span>
+            <button id="btn-center-drv-map" class="btn btn-secondary btn-sm" type="button">Centrar en mí</button>
+          </div>
+          <div id="drv-map" class="map-box"></div>
+        </div>
+      </div>
+
+      <!-- VIAJE ACTIVO, RADAR E HISTORIAL FINANCIERO -->
+      <div>
+        <div id="drv-active-ride-card" class="card hidden">
+          <div class="card-title">
+            <span>Viaje Asignado</span>
+            <span id="drv-ride-status" class="badge badge-info"></span>
+          </div>
+          <div id="drv-ride-details" style="font-size:0.86rem;margin-bottom:10px;"></div>
+
+          <div id="pax-contact-box" style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+            <a id="drv-btn-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-success btn-sm">WhatsApp Pasajero</a>
+            <a id="drv-btn-call" href="#" class="btn btn-secondary btn-sm">Llamar</a>
+          </div>
+
+          <div id="drv-step-arrived" class="hidden" style="margin-bottom:10px;">
+            <button id="btn-mark-arrived" class="btn btn-warning btn-block" type="button">Avisar que Llegué al Punto</button>
+          </div>
+
+          <div id="drv-step-start-pin" class="hidden" style="margin-bottom:10px;">
+            <label for="drv-pin-input">Código PIN de 4 dígitos del pasajero para iniciar:</label>
+            <div style="display:flex;gap:8px;margin-top:5px;">
+              <input type="text" id="drv-pin-input" maxlength="4" inputmode="numeric" placeholder="1234" />
+              <button id="btn-verify-pin" class="btn btn-primary" type="button">Iniciar Viaje</button>
+            </div>
+          </div>
+
+          <div id="drv-step-complete" class="hidden" style="margin-bottom:10px;">
+            <button id="btn-complete-ride" class="btn btn-success btn-block" type="button">Finalizar Viaje y Descontar Comisión</button>
+          </div>
+
+          <div id="drv-chat-wrap">
+            <div class="card-title">Chat con Pasajero</div>
+            <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm drv-quick-msg" type="button" data-msg="¡Hola! Ya voy en camino.">Voy en camino</button>
+              <button class="btn btn-secondary btn-sm drv-quick-msg" type="button" data-msg="Ya llegué al punto de recogida.">Ya llegué</button>
+            </div>
+            <div id="drv-chat-messages" class="chat-box"></div>
+            <form id="drv-form-chat" style="display:flex;gap:6px;">
+              <input type="text" id="drv-chat-input" placeholder="Escribir mensaje..." required />
+              <button type="submit" class="btn btn-primary btn-sm">Enviar</button>
+            </form>
+          </div>
+
+          <div id="drv-cancel-box" style="margin-top:12px;">
+            <input type="text" id="drv-cancel-reason" placeholder="Motivo de cancelación (obligatorio)" style="margin-bottom:6px;" />
+            <button id="btn-drv-cancel-ride" class="btn btn-danger btn-sm btn-block" type="button">Cancelar Viaje</button>
+          </div>
+
+          <!-- CALIFICAR PASAJERO AL COMPLETAR -->
+          <div id="drv-rating-card" class="hidden" style="margin-top:12px;padding:12px;background:#FAFBFD;border:1px solid var(--border);border-radius:12px;">
+            <div class="card-title" style="font-size:0.95rem;">Califica al Pasajero</div>
+            <select id="drv-rating-stars" style="margin-bottom:8px;">
+              <option value="5">5 ★ — Excelente</option>
+              <option value="4">4 ★ — Bueno</option>
+              <option value="3">3 ★ — Regular</option>
+              <option value="2">2 ★ — Malo</option>
+              <option value="1">1 ★ — Muy malo</option>
+            </select>
+            <div style="display:flex;gap:8px;">
+              <button id="btn-drv-submit-rating" class="btn btn-primary btn-block" type="button">Enviar Calificación</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="drv-radar-card" class="card">
+          <div class="card-title">
+            <span>Solicitudes Disponibles</span>
+            <span id="radar-radius-label" class="badge badge-info">Radio: 15 km</span>
+          </div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;cursor:pointer;">
+            <input type="checkbox" id="chk-show-all-rides" style="width:auto;" />
+            Mostrar solicitudes de cualquier distancia
+          </label>
+          <div id="radar-list"></div>
+        </div>
+
+        <!-- HISTORIAL FINANCIERO Y DE ACTIVIDAD -->
+        <div class="card">
+          <div class="card-title">Historial Financiero y Actividad</div>
+
+          <div class="stat-grid" id="fin-summary-stats">
+            <div class="stat-card">
+              <div class="stat-label">Total Recargado</div>
+              <div class="stat-value" id="drv-stat-recharged">$ 0 COP</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Comisiones Pagadas</div>
+              <div class="stat-value" id="drv-stat-commissions">$ 0 COP</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Viajes Completados</div>
+              <div class="stat-value" id="drv-stat-trips">0</div>
+            </div>
+          </div>
+
+          <div class="tabs" style="margin-bottom:10px;">
+            <button class="tab-btn active fin-tab-btn" type="button" data-fintab="transactions">Movimientos</button>
+            <button class="tab-btn fin-tab-btn" type="button" data-fintab="recharges">Mis Recargas</button>
+            <button class="tab-btn fin-tab-btn" type="button" data-fintab="rides">Mis Viajes</button>
+          </div>
+
+          <div id="sec-fin-transactions">
+            <div id="drv-tx-list"></div>
+          </div>
+
+          <div id="sec-fin-recharges" class="hidden">
+            <div id="drv-recharges-list"></div>
+          </div>
+
+          <div id="sec-fin-rides" class="hidden">
+            <div id="drv-rides-history"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="js/driver.js"></script>
+</body>
+</html>

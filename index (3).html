@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXIA — Movilidad Inteligente</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span>NEXIA</span>
+      <span class="brand-badge">COP</span>
+    </div>
+    <span style="font-size:0.8rem;color:var(--text-muted)">Movilidad y Carga</span>
+  </header>
+
+  <main class="container" style="max-width:680px;">
+    <div class="card">
+      <div class="tabs">
+        <button class="tab-btn active" id="tab-login" type="button">Iniciar Sesión</button>
+        <button class="tab-btn" id="tab-passenger" type="button">Registro Pasajero</button>
+        <button class="tab-btn" id="tab-driver" type="button">Registro Conductor</button>
+      </div>
+
+      <!-- INICIO DE SESIÓN ÚNICO -->
+      <form id="form-login">
+        <div class="card-title">Bienvenido a NEXIA</div>
+        <div class="form-group">
+          <label for="login-email">Correo electrónico</label>
+          <input type="email" id="login-email" required placeholder="correo@ejemplo.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="login-password">Contraseña</label>
+          <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password" />
+        </div>
+        <button type="submit" id="btn-login-submit" class="btn btn-primary btn-block">Ingresar</button>
+
+        <div style="margin-top:10px;text-align:center;">
+          <button type="button" id="btn-show-reset" class="link-btn">¿Olvidaste tu contraseña?</button>
+        </div>
+      </form>
+
+      <!-- RECUPERACIÓN DE CONTRASEÑA -->
+      <div id="reset-box" class="hidden" style="margin-top:14px;padding:14px;background:var(--bg-soft);border-radius:12px;border:1px solid var(--border);">
+        <div class="card-title" style="font-size:0.95rem;">Recuperar Contraseña</div>
+        <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:10px;">
+          Ingresa tu correo registrado y te enviaremos un enlace para restablecer tu contraseña.
+        </p>
+        <div class="form-group">
+          <label for="reset-email">Correo electrónico</label>
+          <input type="email" id="reset-email" placeholder="correo@ejemplo.com" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="btn-send-reset" class="btn btn-primary btn-sm">Enviar enlace</button>
+          <button type="button" id="btn-cancel-reset" class="btn btn-secondary btn-sm">Cancelar</button>
+        </div>
+      </div>
+
+      <!-- REGISTRO PASAJERO -->
+      <form id="form-passenger" class="hidden">
+        <div class="card-title">Crear Cuenta de Pasajero</div>
+        <div class="form-group">
+          <label for="pax-name">Nombre completo *</label>
+          <input type="text" id="pax-name" required placeholder="Ej. Camila Rojas" />
+        </div>
+        <div class="form-group">
+          <label for="pax-phone">Teléfono / WhatsApp *</label>
+          <input type="tel" id="pax-phone" required placeholder="Ej. 3101234567" />
+        </div>
+        <div class="form-group">
+          <label for="pax-email">Correo electrónico *</label>
+          <input type="email" id="pax-email" required placeholder="camila@correo.com" />
+        </div>
+        <div class="form-group">
+          <label for="pax-password">Contraseña *</label>
+          <input type="password" id="pax-password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+        </div>
+        <div class="form-group">
+          <label for="pax-photo">Foto de perfil (opcional, se comprime automáticamente)</label>
+          <input type="file" id="pax-photo" accept="image/*" />
+          <img id="pax-photo-preview" class="doc-preview hidden" alt="Vista previa foto pasajero" />
+        </div>
+        <button type="submit" id="btn-pax-submit" class="btn btn-primary btn-block">Registrarme como Pasajero</button>
+      </form>
+
+      <!-- REGISTRO CONDUCTOR KYC -->
+      <form id="form-driver" class="hidden">
+        <div class="card-title">Registro de Conductor — Verificación KYC</div>
+        <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">
+          Tu cuenta será revisada y aprobada manualmente (plazo máximo 24 horas). Todas las fotos se optimizan automáticamente.
+        </p>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="drv-name">Nombre completo *</label>
+            <input type="text" id="drv-name" required placeholder="Ej. Carlos Méndez" />
+          </div>
+          <div class="form-group">
+            <label for="drv-phone">Teléfono / WhatsApp *</label>
+            <input type="tel" id="drv-phone" required placeholder="Ej. 3209876543" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="drv-email">Correo electrónico *</label>
+            <input type="email" id="drv-email" required placeholder="carlos@correo.com" />
+          </div>
+          <div class="form-group">
+            <label for="drv-password">Contraseña *</label>
+            <input type="password" id="drv-password" required minlength="6" placeholder="Mínimo 6 caracteres" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="drv-category">Tipo de Vehículo *</label>
+            <select id="drv-category" required>
+              <option value="moto">Moto</option>
+              <option value="carro">Carro</option>
+              <option value="flete">Flete / Carga</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="drv-plate">Placa del vehículo *</label>
+            <input type="text" id="drv-plate" required placeholder="Ej. ABC12D" style="text-transform:uppercase;" />
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="drv-model">Marca y Modelo *</label>
+            <input type="text" id="drv-model" required placeholder="Ej. Bajaj Boxer CT 100" />
+          </div>
+          <div class="form-group">
+            <label for="drv-color">Color *</label>
+            <input type="text" id="drv-color" required placeholder="Ej. Negro" />
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:10px;">Documentos Obligatorios</div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="doc-ced-front">1. Cédula — Foto Frontal *</label>
+            <input type="file" id="doc-ced-front" accept="image/*" required />
+            <img id="prev-ced-front" class="doc-preview hidden" alt="Cédula frontal" />
+          </div>
+          <div class="form-group">
+            <label for="doc-ced-back">2. Cédula — Foto Reverso *</label>
+            <input type="file" id="doc-ced-back" accept="image/*" required />
+            <img id="prev-ced-back" class="doc-preview hidden" alt="Cédula reverso" />
+          </div>
+          <div class="form-group">
+            <label for="doc-prop-front">3. Tarjeta de Propiedad — Frontal *</label>
+            <input type="file" id="doc-prop-front" accept="image/*" required />
+            <img id="prev-prop-front" class="doc-preview hidden" alt="Tarjeta propiedad frontal" />
+          </div>
+          <div class="form-group">
+            <label for="doc-prop-back">4. Tarjeta de Propiedad — Reverso *</label>
+            <input type="file" id="doc-prop-back" accept="image/*" required />
+            <img id="prev-prop-back" class="doc-preview hidden" alt="Tarjeta propiedad reverso" />
+          </div>
+          <div class="form-group">
+            <label for="doc-plate-photo">5. Foto de la Placa *</label>
+            <input type="file" id="doc-plate-photo" accept="image/*" required />
+            <img id="prev-plate-photo" class="doc-preview hidden" alt="Foto de la placa" />
+          </div>
+          <div class="form-group">
+            <label for="doc-selfie">6. Selfie del Conductor *</label>
+            <input type="file" id="doc-selfie" accept="image/*" required />
+            <img id="prev-selfie" class="doc-preview hidden" alt="Selfie conductor" />
+          </div>
+        </div>
+
+        <div class="card-title" style="margin-top:10px;">Métodos de Cobro al Pasajero</div>
+        <div class="form-group">
+          <label for="drv-payment-methods">Medios de pago que aceptas (Efectivo, Nequi, Daviplata, Llave, etc.)</label>
+          <textarea id="drv-payment-methods" rows="3" placeholder="Ej. Efectivo, Nequi: 3101234567, Daviplata: 3101234567">Efectivo</textarea>
+        </div>
+
+        <button type="submit" id="btn-drv-submit" class="btn btn-primary btn-block">Enviar Registro y Documentos</button>
+      </form>
+    </div>
+  </main>
+
+  <script type="module" src="js/auth.js"></script>
+</body>
+</html>
