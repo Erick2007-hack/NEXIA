@@ -11,9 +11,15 @@ export const firebaseConfig = {
   appId: "1:4201739899:web:f9ea535e226be6531914de"
 };
 
+export const DATABASE_ID = "default";
+
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
-export const db = initializeFirestore(app, {
-  experimentalForceLongPolling: true,
-  useFetchStreams: false
-});
+export const db = initializeFirestore(
+  app,
+  {
+    experimentalForceLongPolling: true,
+    useFetchStreams: false
+  },
+  DATABASE_ID
+);
