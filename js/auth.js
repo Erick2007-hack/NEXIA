@@ -149,7 +149,7 @@ async function fetchUserProfileWithFallback(user) {
     }
 
     const token = await user.getIdToken();
-    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/users/${encodeURIComponent(user.uid)}`;
+    const url = `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/default/documents/users/${encodeURIComponent(user.uid)}`;
     const res = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` }
     });
